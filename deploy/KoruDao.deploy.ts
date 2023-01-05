@@ -2,7 +2,7 @@ import { HardhatRuntimeEnvironment } from "hardhat/types";
 import { DeployFunction } from "hardhat-deploy/types";
 import { sleep } from "../hardhat/utils";
 import {
-  // getGelatoRelayAddress,
+  getGelatoRelayAddress,
   getLensHubAddress,
 } from "../hardhat/config/addresses";
 
@@ -13,27 +13,12 @@ const func: DeployFunction = async (hre: HardhatRuntimeEnvironment) => {
 
   const lensHubAddress = getLensHubAddress(hre.network.name);
 
-  // const gelatoRelayAddress = getGelatoRelayAddress();
-  const gelatoRelayAddress = (
-    await hre.ethers.getContract("KoruDaoRelayTransit")
-  ).address; // using relay v0
-
-  const koruDaoNftAddress = (await hre.ethers.getContract("KoruDaoNFT"))
-    .address;
-
-  let postInterval;
-
-  if (hre.network.name === "matic") {
-    postInterval = 24 * 60 * 60; // 24 hrs
-  } else {
-    postInterval = 10 * 60; // 10 min
-  }
+  const gelatoRelayAddress = getGelatoRelayAddress();
 
   if (hre.network.name !== "hardhat") {
     console.log(
       `Deploying KoruDao to ${hre.network.name}. Hit ctrl + c to abort`
     );
-    console.log("postInterval: ", postInterval);
     await sleep(10000);
   }
 
@@ -42,7 +27,7 @@ const func: DeployFunction = async (hre: HardhatRuntimeEnvironment) => {
     proxy: {
       owner: deployer,
     },
-    args: [postInterval, gelatoRelayAddress, koruDaoNftAddress, lensHubAddress],
+    args: [gelatoRelayAddress, lensHubAddress],
   });
 };
 
